@@ -16,9 +16,12 @@ Aplikasi pencatatan kas masjid. Pengurus mencatat pemasukan/pengeluaran, meminda
 | `/dashboard/transaksi/baru` | Pengurus | Form cepat untuk HP, input Rupiah, foto nota dari kamera |
 | `/dashboard/transfer` | Pengurus | Pindah dana antar pos kas (atomik) |
 | `/dashboard/pos-kas`, `/dashboard/kategori` | Pengurus | Kelola master data |
+| `/dashboard/jadwal-imam` | Pengurus | Atur imam harian yang tampil di halaman publik |
+| `/dashboard/kurban` | Pengurus | Daftar peserta, jenis hewan, jumlah bagian, dan pembayaran kurban |
+| `/dashboard/cadangan` | Pengurus | Cadangkan laporan mingguan ke Google Drive dan jalankan ulang manual |
 | `/dashboard/laporan` | Pengurus | Laporan bulanan/rentang tanggal → PDF & Excel |
 | `/dashboard/audit` | Pengurus | Riwayat perubahan (tidak bisa diubah/dihapus) |
-| `/dashboard/pengaturan` | Pengurus | Nama, alamat, logo masjid, nama Ketua DKM & Bendahara, profil |
+| `/dashboard/pengaturan` | Pengurus | Identitas, sambutan, teks utama, logo, koordinat jadwal salat, profil |
 
 ### Keamanan singkat
 
@@ -92,13 +95,13 @@ Semua pengurus punya hak yang sama. Untuk mencabut akses, gunakan **Ban user** (
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://<PROJECT_REF>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon key>
-   NEXT_PUBLIC_NAMA_MASJID=Masjid Al-Ikhlas
-   NEXT_PUBLIC_ALAMAT_MASJID=Jl. Contoh No. 1, Kota
-   KOORDINAT_MASJID=-6.872075,107.546511
-   TAUTAN_PETA_MASJID=https://maps.app.goo.gl/D8sukdkqrD1P2j6A7
+   NEXT_PUBLIC_NAMA_MASJID=Masjid Al Qolam
+   NEXT_PUBLIC_ALAMAT_MASJID=Jl. Terusan No. 41, Cimahi Tengah, Kota Cimahi
+   KOORDINAT_MASJID=-6.8721731,107.5466328
+   TAUTAN_PETA_MASJID=https://www.google.com/maps/search/?api=1&query=Masjid+Besar+Al+Qolam
    ```
-   Nama & alamat hanya cadangan; yang utama diatur di `/dashboard/pengaturan`.
-   `KOORDINAT_MASJID` menghitung jadwal salat, `TAUTAN_PETA_MASJID` dipakai tombol "Petunjuk arah".
+   Nama, alamat, koordinat, teks sambutan, dan teks bagian publik utama bisa diubah lewat `/dashboard/pengaturan` tanpa mengedit kode.
+   Setelah migrasi baru diterapkan, lokasi dan tautan peta juga dapat diubah lewat `/dashboard/pengaturan`. `KOORDINAT_MASJID` menjadi cadangan untuk jadwal salat, `TAUTAN_PETA_MASJID` menjadi cadangan tombol "Petunjuk arah".
 2. Jalankan:
    ```powershell
    npm run dev
@@ -139,6 +142,22 @@ Perintah lain:
   Perintah akan meminta database password project. Simpan folder `backup/` di tempat aman (jangan di-commit — sudah ada di `.gitignore`). Laporan Excel per tahun dari `/dashboard/laporan` juga bisa jadi arsip yang mudah dibaca.
 - **Nota (Storage):** Supabase → **Storage → bukti-nota** → unduh folder yang diperlukan. Struktur path: `{pos_kas_id}/{tahun}/{bulan}/{transaksi_id}.{ext}`.
 - **Pulihkan:** project baru → `npm run db:push` (skema) → jalankan `backup/data.sql` di SQL Editor.
+
+### 5.1 Cadangan laporan mingguan ke Google Drive
+
+Fitur ini membuat PDF ringkasan dan CSV rincian pekan sebelumnya pada Senin pukul 00.10 WIB, serta tersedia tombol cadangkan ulang di `/dashboard/cadangan`. Susunan foldernya: `Masjid Al Qolam/YYYY-MM/Minggu ke-N (tanggal)/`. Jika dijalankan ulang, file dengan nama yang sama diperbarui, bukan digandakan. Pencadangan memakai data publik yang aman; nama donatur dan identitas peserta kurban tidak dimasukkan.
+
+Sambungkan akun milik pengurus dari `/dashboard/cadangan`:
+
+1. Di Google Cloud, aktifkan **Google Drive API** dan buat OAuth Client ID bertipe Web Application.
+2. Tambahkan URL callback `https://<domain>/api/integrasi/google-drive/callback` sebagai Authorized redirect URI. Untuk lokal, tambahkan `http://localhost:3000/api/integrasi/google-drive/callback`.
+3. Isi variabel server-only di Vercel: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, dan `GOOGLE_TOKEN_ENCRYPTION_KEY`. Gunakan kunci acak 32 byte khusus untuk enkripsi token.
+4. Terapkan migrasi Supabase, redeploy, lalu klik **Hubungkan akun Google Drive** dan pilih akun milik masjid.
+5. Uji tombol **Cadangkan pekan terakhir**. Cron mingguan memakai sambungan akun yang sama.
+
+OAuth hanya meminta `drive.file`, jadi aplikasi mengelola file/folder cadangan yang dibuatnya. Token refresh disimpan terenkripsi AES-256-GCM pada tabel privat; API publik dan browser tidak dapat membacanya. Memutus sambungan menghapus token dari database, tetapi tidak menghapus file yang sudah ada di Drive. Akun service account tetap didukung sebagai mode lama melalui `GOOGLE_SERVICE_ACCOUNT_JSON` dan `GOOGLE_DRIVE_BACKUP_FOLDER_ID`. `CRON_SECRET` melindungi endpoint jadwal.
+
+Jangan menaruh client secret, service role key, kunci enkripsi, token Google, atau `CRON_SECRET` di `NEXT_PUBLIC_*`, GitHub, chat, maupun file yang dibagikan. Jika Drive belum disiapkan, laporan tetap tersedia untuk diunduh dari `/laporan`.
 
 ---
 
