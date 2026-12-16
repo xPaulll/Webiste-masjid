@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      google_drive_connection: {
+        Row: {
+          connected_by: string
+          connected_at: string
+          google_email: string
+          id: number
+          refresh_token_encrypted: string
+          root_folder_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          connected_by: string
+          connected_at?: string
+          google_email: string
+          id?: number
+          refresh_token_encrypted: string
+          root_folder_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          connected_by?: string
+          connected_at?: string
+          google_email?: string
+          id?: number
+          refresh_token_encrypted?: string
+          root_folder_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           aksi: Database["public"]["Enums"]["aksi_audit"]
@@ -84,6 +114,20 @@ export type Database = {
           nama_bendahara: string
           nama_ketua: string
           nama_masjid: string
+          sambutan_deskripsi: string
+          sambutan_judul: string
+          pencatatan_deskripsi: string
+          pencatatan_judul: string
+          prinsip_audit_deskripsi: string
+          prinsip_audit_judul: string
+          prinsip_laporan_deskripsi: string
+          prinsip_laporan_judul: string
+          prinsip_nota_deskripsi: string
+          prinsip_nota_judul: string
+          prinsip_privasi_deskripsi: string
+          prinsip_privasi_judul: string
+          koordinat: string
+          tautan_peta: string
           satu_baris: boolean
           updated_at: string
         }
@@ -95,6 +139,20 @@ export type Database = {
           nama_bendahara?: string
           nama_ketua?: string
           nama_masjid?: string
+          sambutan_deskripsi?: string
+          sambutan_judul?: string
+          pencatatan_deskripsi?: string
+          pencatatan_judul?: string
+          prinsip_audit_deskripsi?: string
+          prinsip_audit_judul?: string
+          prinsip_laporan_deskripsi?: string
+          prinsip_laporan_judul?: string
+          prinsip_nota_deskripsi?: string
+          prinsip_nota_judul?: string
+          prinsip_privasi_deskripsi?: string
+          prinsip_privasi_judul?: string
+          koordinat?: string
+          tautan_peta?: string
           satu_baris?: boolean
           updated_at?: string
         }
@@ -105,7 +163,90 @@ export type Database = {
           nama_bendahara?: string
           nama_ketua?: string
           nama_masjid?: string
+          sambutan_deskripsi?: string
+          sambutan_judul?: string
+          pencatatan_deskripsi?: string
+          pencatatan_judul?: string
+          prinsip_audit_deskripsi?: string
+          prinsip_audit_judul?: string
+          prinsip_laporan_deskripsi?: string
+          prinsip_laporan_judul?: string
+          prinsip_nota_deskripsi?: string
+          prinsip_nota_judul?: string
+          prinsip_privasi_deskripsi?: string
+          prinsip_privasi_judul?: string
+          koordinat?: string
+          tautan_peta?: string
           satu_baris?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      jadwal_imam: {
+        Row: {
+          catatan: string
+          nama_imam: string
+          tanggal: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          catatan?: string
+          nama_imam: string
+          tanggal: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Update: {
+          catatan?: string
+          nama_imam?: string
+          tanggal?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
+      kurban_peserta: {
+        Row: {
+          aktif: boolean
+          catatan: string
+          created_at: string
+          created_by: string
+          id: string
+          jenis_hewan: string
+          jumlah_bagian: number
+          nama: string
+          nominal_total: number
+          sudah_dibayar: number
+          tahun: number
+          updated_at: string
+        }
+        Insert: {
+          aktif?: boolean
+          catatan?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          jenis_hewan: string
+          jumlah_bagian?: number
+          nama: string
+          nominal_total?: number
+          sudah_dibayar?: number
+          tahun?: number
+          updated_at?: string
+        }
+        Update: {
+          aktif?: boolean
+          catatan?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          jenis_hewan?: string
+          jumlah_bagian?: number
+          nama?: string
+          nominal_total?: number
+          sudah_dibayar?: number
+          tahun?: number
           updated_at?: string
         }
         Relationships: []
@@ -265,6 +406,10 @@ export type Database = {
       }
       hapus_transfer: { Args: { p_transfer_id: string }; Returns: number }
       hari_ini: { Args: Record<PropertyKey, never>; Returns: string }
+      publik_imam_hari_ini: {
+        Args: Record<PropertyKey, never>
+        Returns: { tanggal: string; nama_imam: string; catatan: string }[]
+      }
       publik_pengaturan: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -273,7 +418,25 @@ export type Database = {
           nama_bendahara: string
           nama_ketua: string
           nama_masjid: string
+          sambutan_deskripsi: string
+          sambutan_judul: string
+          pencatatan_deskripsi: string
+          pencatatan_judul: string
+          prinsip_audit_deskripsi: string
+          prinsip_audit_judul: string
+          prinsip_laporan_deskripsi: string
+          prinsip_laporan_judul: string
+          prinsip_nota_deskripsi: string
+          prinsip_nota_judul: string
+          prinsip_privasi_deskripsi: string
+          prinsip_privasi_judul: string
+          koordinat: string
+          tautan_peta: string
         }[]
+      }
+      publik_ringkasan_kurban: {
+        Args: { p_tahun?: number | null }
+        Returns: { tahun: number; jumlah_peserta: number; jumlah_bagian: number; target_dana: number; dana_terkumpul: number }[]
       }
       publik_ringkasan_bulanan: {
         Args: { p_jumlah_bulan?: number; p_pos_kas_id?: string }
