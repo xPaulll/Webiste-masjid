@@ -2,9 +2,12 @@
 
 import {
   ArrowLeftRightIcon,
+  CloudUploadIcon,
   FileTextIcon,
   GlobeIcon,
   HistoryIcon,
+  HeartHandshakeIcon,
+  UserRoundIcon,
   LayoutDashboardIcon,
   type LucideIcon,
   MenuIcon,
@@ -34,6 +37,9 @@ export const NAV_UTAMA: ItemNav[] = [
 export const NAV_KELOLA: ItemNav[] = [
   { href: "/dashboard/pos-kas", label: "Pos Kas", icon: WalletIcon },
   { href: "/dashboard/kategori", label: "Kategori", icon: TagsIcon },
+  { href: "/dashboard/kurban", label: "Kurban", icon: HeartHandshakeIcon },
+  { href: "/dashboard/jadwal-imam", label: "Jadwal Imam", icon: UserRoundIcon },
+  { href: "/dashboard/cadangan", label: "Cadangan Drive", icon: CloudUploadIcon },
   { href: "/dashboard/audit", label: "Riwayat Perubahan", icon: HistoryIcon },
   { href: "/dashboard/pengaturan", label: "Pengaturan", icon: SettingsIcon },
 ];

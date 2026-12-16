@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cadangan/mingguan",
+      "schedule": "10 17 * * 0"
+    }
+  ]
+}

@@ -30,8 +30,8 @@ function bacaKoordinat(teks: string | undefined): Coordinates | null {
  * Tautan petunjuk arah ke masjid. Utamakan TAUTAN_PETA_MASJID (tautan
  * "Bagikan" dari Google Maps), cadangannya dari KOORDINAT_MASJID.
  */
-export function getTautanPeta(): string | null {
-  const tautan = process.env.TAUTAN_PETA_MASJID?.trim();
+export function getTautanPeta(koordinatTersimpan?: string, tautanTersimpan?: string): string | null {
+  const tautan = (tautanTersimpan || process.env.TAUTAN_PETA_MASJID)?.trim();
   if (tautan) {
     try {
       const url = new URL(tautan);
@@ -40,7 +40,7 @@ export function getTautanPeta(): string | null {
       // abaikan, pakai koordinat
     }
   }
-  const k = bacaKoordinat(process.env.KOORDINAT_MASJID);
+  const k = bacaKoordinat(koordinatTersimpan || process.env.KOORDINAT_MASJID);
   return k ? `https://www.google.com/maps/search/?api=1&query=${k.latitude},${k.longitude}` : null;
 }
 
@@ -56,8 +56,8 @@ const formatJam = new Intl.DateTimeFormat("id-ID", {
  * Subuh 20°, Isya 18°, Asar mazhab Syafi'i, ihtiyat +2 menit.
  * Koordinat diambil dari env KOORDINAT_MASJID ("lintang,bujur").
  */
-export function getJadwalSalat(sekarang = new Date()): JadwalSalat | null {
-  const koordinat = bacaKoordinat(process.env.KOORDINAT_MASJID);
+export function getJadwalSalat(koordinatTersimpan?: string, sekarang = new Date()): JadwalSalat | null {
+  const koordinat = bacaKoordinat(koordinatTersimpan || process.env.KOORDINAT_MASJID);
   if (!koordinat) return null;
 
   const params = CalculationMethod.Other();
