@@ -8,6 +8,20 @@ export const skemaPengaturan = z.object({
   alamat: z.string().trim().max(300, "Maksimal 300 karakter"),
   nama_ketua: z.string().trim().max(100, "Maksimal 100 karakter"),
   nama_bendahara: z.string().trim().max(100, "Maksimal 100 karakter"),
+  sambutan_judul: z.string().trim().min(1, "Judul sambutan wajib diisi").max(150, "Maksimal 150 karakter"),
+  sambutan_deskripsi: z.string().trim().min(1, "Deskripsi sambutan wajib diisi").max(600, "Maksimal 600 karakter"),
+  pencatatan_judul: z.string().trim().min(1).max(150),
+  pencatatan_deskripsi: z.string().trim().min(1).max(600),
+  prinsip_nota_judul: z.string().trim().min(1).max(100),
+  prinsip_nota_deskripsi: z.string().trim().min(1).max(300),
+  prinsip_audit_judul: z.string().trim().min(1).max(100),
+  prinsip_audit_deskripsi: z.string().trim().min(1).max(300),
+  prinsip_privasi_judul: z.string().trim().min(1).max(100),
+  prinsip_privasi_deskripsi: z.string().trim().min(1).max(300),
+  prinsip_laporan_judul: z.string().trim().min(1).max(100),
+  prinsip_laporan_deskripsi: z.string().trim().min(1).max(300),
+  koordinat: z.string().trim().max(60, "Maksimal 60 karakter").refine((v) => !v || /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(v), "Gunakan format lintang,bujur"),
+  tautan_peta: z.string().trim().max(500, "Maksimal 500 karakter").refine((v) => !v || /^https:\/\//i.test(v), "Tautan peta harus dimulai dengan https://"),
 });
 export type InputPengaturan = z.infer<typeof skemaPengaturan>;
 
