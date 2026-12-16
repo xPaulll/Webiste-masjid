@@ -12,6 +12,8 @@ export const TABEL_AUDIT = {
   pos_kas: "Pos kas",
   kategori: "Kategori",
   pengaturan: "Pengaturan",
+  jadwal_imam: "Jadwal Imam",
+  kurban_peserta: "Peserta Kurban",
 } as const;
 
 export const AKSI_AUDIT = {
