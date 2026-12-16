@@ -1,9 +1,9 @@
-import { Fraunces } from "next/font/google";
+import localFont from "next/font/local";
 
 /** Huruf judul halaman publik. Dipakai juga di Sheet (portal) lewat .variable. */
-export const fontDisplay = Fraunces({
+export const fontDisplay = localFont({
+  src: "../../assets/fonts/fraunces-latin.woff2",
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["SOFT", "opsz"],
+  weight: "100 900",
   display: "swap",
 });

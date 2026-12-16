@@ -5,4 +5,5 @@ export const MENU_PUBLIK = [
   { href: "/#keuangan", label: "Keuangan" },
   { href: "/#pencatatan", label: "Pencatatan" },
   { href: "/laporan", label: "Laporan Bulanan" },
+  { href: "/kurban", label: "Kurban" },
 ] as const;
