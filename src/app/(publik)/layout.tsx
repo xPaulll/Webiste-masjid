@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 export default async function PublikLayout({ children }: LayoutProps<"/">) {
   const masjid = await getIdentitasMasjid();
-  const peta = getTautanPeta();
+  const peta = getTautanPeta(masjid.koordinat, masjid.tautanPeta);
   const tahun = new Date().getFullYear();
 
   return (

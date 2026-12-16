@@ -8,6 +8,7 @@ import {
   FileTextIcon,
   HistoryIcon,
   LandmarkIcon,
+  UserRoundIcon,
   WalletIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -48,49 +49,33 @@ function perKategori(data: TransaksiPublik[], jenis: Jenis): BarisKategori[] {
   return [...peta.values()].sort((a, b) => b.total - a.total);
 }
 
-const PRINSIP = [
-  {
-    icon: CameraIcon,
-    judul: "Nota ikut disimpan",
-    isi: "Bendahara bisa melampirkan foto nota belanja ke transaksi, dan pengurus lain ikut memeriksanya.",
-  },
-  {
-    icon: HistoryIcon,
-    judul: "Riwayat tidak bisa dihapus",
-    isi: "Aplikasi mencatat siapa mengubah angka dan kapan. Pengurus sendiri tidak bisa menghapus catatan itu.",
-  },
-  {
-    icon: EyeOffIcon,
-    judul: "Nama donatur dijaga",
-    isi: "Halaman ini hanya menampilkan tanggal, kategori, dan nominal. Nama penyumbang tetap di buku bendahara.",
-  },
-  {
-    icon: DownloadIcon,
-    judul: "Laporan bisa diunduh",
-    isi: "Anda bisa mengunduh PDF laporan tiap bulan, lengkap dengan saldo awal dan saldo akhir.",
-  },
-] as const;
-
 export default async function BerandaPublik() {
   await connection();
   const supabase = createPublicClient();
   const bulanIni = rentangBulan();
 
-  const [masjid, saldoPos, tren, terbaru, ringkasanBulan, transaksiBulan] = await Promise.all([
+  const [masjid, saldoPos, tren, terbaru, ringkasanBulan, transaksiBulan, imamHariIni] = await Promise.all([
     getIdentitasMasjid(),
     getSaldoPos(supabase),
     getTrenBulanan(supabase, 12),
     getTransaksiPublik(supabase, { batas: 8 }),
     getRingkasanPeriode(supabase, bulanIni.dari, bulanIni.sampai),
     getTransaksiPublik(supabase, { dari: bulanIni.dari, sampai: bulanIni.sampai, batas: 5000 }),
+    supabase.rpc("publik_imam_hari_ini").maybeSingle(),
   ]);
-  const jadwal = getJadwalSalat();
+  const jadwal = getJadwalSalat(masjid.koordinat);
 
   const posTampil = saldoPos.filter((p) => p.aktif || p.saldo !== 0);
   const totalSaldo = saldoPos.reduce((s, p) => s + p.saldo, 0);
   const namaBulan = formatBulan(bulanIni.dari);
   const pengeluaranKategori = perKategori(transaksiBulan, "keluar");
   const pemasukanKategori = perKategori(transaksiBulan, "masuk");
+  const prinsip = [
+    { icon: CameraIcon, judul: masjid.prinsipNotaJudul, isi: masjid.prinsipNotaDeskripsi },
+    { icon: HistoryIcon, judul: masjid.prinsipAuditJudul, isi: masjid.prinsipAuditDeskripsi },
+    { icon: EyeOffIcon, judul: masjid.prinsipPrivasiJudul, isi: masjid.prinsipPrivasiDeskripsi },
+    { icon: DownloadIcon, judul: masjid.prinsipLaporanJudul, isi: masjid.prinsipLaporanDeskripsi },
+  ];
 
   return (
     <>
@@ -104,13 +89,12 @@ export default async function BerandaPublik() {
           <div className="flex flex-col gap-6">
             <Eyebrow>Transparansi kas masjid</Eyebrow>
             <h1 className="font-display text-4xl leading-[1.05] font-medium tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              <span className="block text-2xl font-normal text-muted-foreground sm:text-3xl">Selamat datang di</span>
-              <span className="text-primary">{masjid.nama}</span>
+              <span className="block text-primary">{masjid.sambutanJudul}</span>
+              <span className="block text-2xl font-normal text-muted-foreground sm:text-3xl">{masjid.nama}</span>
             </h1>
             <Pemisah />
             <p className="max-w-lg text-base leading-relaxed text-foreground/80 md:text-lg">
-              Infak yang Anda titipkan kami catat di sini. Anda bisa memeriksa saldo, pemasukan, dan pengeluaran
-              masjid kapan saja, tanpa perlu akun.
+              {masjid.sambutanDeskripsi}
             </p>
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg" className="h-11 px-5">
@@ -132,7 +116,10 @@ export default async function BerandaPublik() {
               aria-hidden
               className="absolute inset-0 translate-x-3 translate-y-3 rounded-t-[999px] rounded-b-3xl border border-emas/60"
             />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-3xl bg-hijau-tua shadow-xl">
+            <div
+              className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] rounded-b-3xl bg-hijau-tua shadow-xl"
+              style={{ position: "relative" }}
+            >
               <Image
                 src={fotoMasjid}
                 alt={`Gedung ${masjid.nama} pada malam hari`}
@@ -163,6 +150,14 @@ export default async function BerandaPublik() {
         {jadwal && (
           <div className="relative z-10 -mt-16 lg:-mt-20">
             <KartuJadwalSalat jadwal={jadwal} />
+            <div className="mt-3 flex items-start gap-3 rounded-2xl border bg-card p-4">
+              <UserRoundIcon className="mt-0.5 size-5 shrink-0 text-emas-teks" aria-hidden />
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Imam hari ini</p>
+                <p className="font-medium">{imamHariIni.data?.nama_imam || "Belum diumumkan"}</p>
+                {imamHariIni.data?.catatan && <p className="mt-0.5 text-sm text-muted-foreground">{imamHariIni.data.catatan}</p>}
+              </div>
+            </div>
           </div>
         )}
 
@@ -259,11 +254,10 @@ export default async function BerandaPublik() {
             <div className="relative flex max-w-md flex-col gap-5">
               <Eyebrow className="text-emas">Cara kami mencatat</Eyebrow>
               <h2 id="judul-pencatatan" className="font-display text-3xl leading-tight font-medium text-white md:text-4xl">
-                Bendahara mencatat, jamaah bisa memeriksa
+                {masjid.pencatatanJudul}
               </h2>
               <p className="leading-relaxed text-[#efe7d6]/85">
-                Bendahara mencatat uang masuk dan keluar lewat aplikasi ini. Begitu satu transaksi tersimpan, angka di
-                halaman ini ikut berubah.
+                {masjid.pencatatanDeskripsi}
               </p>
               <Button asChild size="lg" className="h-11 w-fit bg-emas px-5 text-[#13201a] hover:bg-emas/90">
                 <Link href="/laporan">
@@ -273,7 +267,7 @@ export default async function BerandaPublik() {
             </div>
           </div>
           <ul className="grid bg-card sm:grid-cols-2">
-            {PRINSIP.map((p) => (
+            {prinsip.map((p) => (
               <li
                 key={p.judul}
                 className="flex gap-4 border-b px-6 py-8 last:border-b-0 sm:odd:border-r sm:[&:nth-child(n+3)]:border-b-0 md:px-8"
