@@ -88,6 +88,82 @@ export function FormIdentitas({ awal }: { awal: InputPengaturan }) {
             )}
           />
         </div>
+        <Controller
+          name="sambutan_judul"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="sambutan-judul">Judul halaman utama</FieldLabel>
+              <Input {...field} id="sambutan-judul" aria-invalid={fieldState.invalid} />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <Controller
+          name="sambutan_deskripsi"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="sambutan-deskripsi">Teks sambutan</FieldLabel>
+              <Textarea {...field} id="sambutan-deskripsi" rows={3} aria-invalid={fieldState.invalid} />
+              <FieldError errors={[fieldState.error]} />
+            </Field>
+          )}
+        />
+        <FieldDescription>Judul dan teks ini langsung mengganti sambutan di halaman depan.</FieldDescription>
+        <div className="grid gap-4 rounded-xl border p-4">
+          <p className="font-medium">Bagian “Cara kami mencatat”</p>
+          <Controller name="pencatatan_judul" control={form.control} render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor="pencatatan-judul">Judul bagian</FieldLabel><Input {...field} id="pencatatan-judul" aria-invalid={fieldState.invalid} /><FieldError errors={[fieldState.error]} /></Field>
+          )} />
+          <Controller name="pencatatan_deskripsi" control={form.control} render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor="pencatatan-deskripsi">Penjelasan</FieldLabel><Textarea {...field} id="pencatatan-deskripsi" rows={2} aria-invalid={fieldState.invalid} /><FieldError errors={[fieldState.error]} /></Field>
+          )} />
+        </div>
+        <div className="grid gap-4 rounded-xl border p-4">
+          <p className="font-medium">Keterangan empat fitur</p>
+          {([
+            ["prinsip_nota_judul", "prinsip_nota_deskripsi", "Nota"],
+            ["prinsip_audit_judul", "prinsip_audit_deskripsi", "Riwayat perubahan"],
+            ["prinsip_privasi_judul", "prinsip_privasi_deskripsi", "Privasi"],
+            ["prinsip_laporan_judul", "prinsip_laporan_deskripsi", "Laporan"],
+          ] as const).map(([nama, keterangan, label]) => (
+            <div key={nama} className="grid gap-3 rounded-lg bg-muted/40 p-3 sm:grid-cols-2">
+              <Controller name={nama} control={form.control} render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor={nama}>{label} — judul</FieldLabel><Input {...field} id={nama} aria-invalid={fieldState.invalid} /><FieldError errors={[fieldState.error]} /></Field>
+              )} />
+              <Controller name={keterangan} control={form.control} render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}><FieldLabel htmlFor={keterangan}>{label} — penjelasan</FieldLabel><Textarea {...field} id={keterangan} rows={2} aria-invalid={fieldState.invalid} /><FieldError errors={[fieldState.error]} /></Field>
+              )} />
+            </div>
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Controller
+            name="koordinat"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="koordinat-masjid">Koordinat masjid</FieldLabel>
+                <Input {...field} id="koordinat-masjid" placeholder="-6.8721731,107.5466328" aria-invalid={fieldState.invalid} />
+                <FieldDescription>Dipakai untuk hitung jadwal salat.</FieldDescription>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+          <Controller
+            name="tautan_peta"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <Field data-invalid={fieldState.invalid}>
+                <FieldLabel htmlFor="tautan-peta-masjid">Tautan Google Maps</FieldLabel>
+                <Input {...field} id="tautan-peta-masjid" placeholder="https://maps.google.com/..." aria-invalid={fieldState.invalid} />
+                <FieldDescription>Dipakai tombol petunjuk arah.</FieldDescription>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            )}
+          />
+        </div>
         <FieldDescription>Nama Ketua DKM dan Bendahara muncul di kolom tanda tangan laporan PDF.</FieldDescription>
         <Button type="submit" disabled={pending || !form.formState.isDirty} className="self-start">
           {pending && <Loader2Icon className="animate-spin" />} Simpan identitas
